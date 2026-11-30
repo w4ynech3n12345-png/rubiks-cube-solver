@@ -1,0 +1,17 @@
+NOTICE — attribution
+
+This repository's solver (main.ts) is original code written for the
+make.fun competition "Build the best Rubik's Cube solver, 29 November 2026".
+
+It implements the two-phase algorithm published by Herbert Kociemba
+("The Two-Phase-Algorithm"), using coordinates, move tables, pruning
+tables and an IDA* driver written from scratch for this entry. No code
+was copied from the competition kit's baseline solver or from any other
+solver implementation.
+
+The cube representation it builds on — the 54-letter facelet string in
+Kociemba order (U, R, F, D, L, B) and the corner/edge cubie definitions
+with their orientation deltas — is the competition kit's published
+subject model (program/generator/subject/cube.mjs in the kit).
+
+The LICENSE file is the MIT licence shipped with the kit's starter.
