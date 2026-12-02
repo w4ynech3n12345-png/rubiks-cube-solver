@@ -705,25 +705,12 @@ export function solveFromFacelets(text: string, budget: number, maxPhase1: numbe
   return solveCube(cube, budget, maxPhase1, mode);
 }
 
-// Inverse-cube trick: if M solves the inverse cube, M^-1 solves this cube.
-// Solving both and keeping the shorter one regularly saves moves at ~2x runtime.
-// Wall-clock guard: only attempt the inverse while there is ample headroom,
-// so a slower grader machine never risks the 60 s wall budget.
-function invertCubie(c: Cubie): Cubie {
-  const cp = new Int8Array(8), co = new Int8Array(8), ep = new Int8Array(12), eo = new Int8Array(12);
-  for (let i = 0; i < 8; i++) { cp[c.cp[i]] = i; co[c.cp[i]] = (3 - c.co[i]) % 3; }
-  for (let i = 0; i < 12; i++) { ep[c.ep[i]] = i; eo[c.ep[i]] = (2 - c.eo[i]) % 2; }
-  return { cp, co, ep, eo };
-}
-
-function invertMoves(moves: number[]): number[] {
-  const out = new Array<number>(moves.length);
-  for (let i = 0; i < moves.length; i++) {
-    const m = moves[moves.length - 1 - i];
-    out[i] = ((m / 3) | 0) * 3 + (2 - (m % 3));
-  }
-  return out;
-}
+// Note (2026-12-02): the inverse-cube trick was removed. On the practice set it
+// never shortened any solution (all 10 final answers equal the forward solve),
+// while its wall-clock guard (attempt the inverse only within 30 s of the run)
+// made the two grading executions diverge on a slow machine, which the rules
+// record as nondeterministic (unranked, no score). Forward-only is deterministic
+// (fixed 20M-node budget) and about twice as fast.
 
 function main(): void {
   const inputDir = process.env.MAKEFUN_INPUT_DIR ?? '/input';
@@ -731,18 +718,13 @@ function main(): void {
 
   initTables();
 
-  const t0 = Date.now();
   const ids = readdirSync(inputDir).sort();
   for (const id of ids) {
     const text = readFileSync(join(inputDir, id, 'cube.txt'), 'utf8').trim();
     const cube = fromFacelets(text);
     if (cube === null) throw new Error(`${id}/cube.txt is not a cube`);
     const result = solveCube(cube, 20000000, 12);
-    let moves = result.moves;
-    if (moves !== null && Date.now() - t0 < 30000) {
-      const inv = solveCube(invertCubie(cube), 20000000, 12);
-      if (inv.moves !== null && inv.moves.length < moves.length) moves = invertMoves(inv.moves);
-    }
+    const moves = result.moves;
     mkdirSync(join(outputDir, id), { recursive: true });
     const line = moves === null ? '' : moves.map(moveName).join(' ');
     writeFileSync(join(outputDir, id, 'solution.txt'), line + '\n');

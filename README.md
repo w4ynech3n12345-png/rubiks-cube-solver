@@ -19,21 +19,22 @@ so the output is fully deterministic.
 `node cli/makefun.mjs grade-local --kit . --bot . --driver process` on the
 practice set (drand round 34353514):
 
-- **Score 686,184** (10/10 answered), vs the official two-phase baseline's
+- **Score 658,015** (10/10 answered), vs the official two-phase baseline's
   measured 564,967 on the same set
-- Move counts: i001 16, i002 18, i003 18, i004 21, i005 19, i006 19, i007 20,
-  i008 19, i009 20, i010 20 — average **19.0 moves** (pars 14–16)
-- Runtime 25.4 s / 25.3 s (two executions), 42% of the 60 s wall budget
-- Repo size 28,169 bytes (1 file counted; LICENSE is the kit starter's
+- Move counts: i001 16, i002 21, i003 20, i004 21, i005 19, i006 20, i007 20,
+  i008 19, i009 20, i010 20 — average **19.6 moves** (pars 14–16)
+- Runtime 16.4 s / 17.1 s (two executions), 28% of the 60 s wall budget
+- Repo size 27,488 bytes (1 file counted; LICENSE is the kit starter's
   unchanged file)
 
-The solver also answers the inverse cube and keeps the shorter of the two
-solutions (the inverse of the inverse-cube solution solves the original);
-that is what took the average from 19.6 to 19.0 moves. A wall-clock guard
-skips the inverse attempt once 30 s have elapsed, so a slower grader
-machine falls back to the forward-only solution instead of risking the
-60 s budget. Raising the node budget 20M → 40M was tried and bought
-almost nothing (19.50 avg), so the budget stays at 20M.
+An earlier version also answered the inverse cube and kept the shorter of
+the two solutions (that took the average from 19.6 to 19.0 moves, score
+686,184). It was removed on 2026-12-02: its wall-clock guard (skip the
+inverse once 30 s have elapsed) made the two grading executions diverge on
+a slow machine, which the rules record as nondeterministic (unranked, no
+score). Forward-only is fully deterministic and about twice as fast.
+Raising the node budget 20M → 40M was tried and bought almost nothing
+(19.50 avg), so the budget stays at 20M.
 
 ## Run
 
